@@ -1,7 +1,11 @@
 # Stock tactics v0.01
 # libs
-import mysql.connector  # https://dev.mysql.com/doc/connector-python/en/
+#import mysql.connector  # https://dev.mysql.com/doc/connector-python/en/
+# import mysql
+import mariadb as mysql
 import json
+
+
 
 # get database connection credentials from JSON file
 def get_conn_settings_from_json():
@@ -13,11 +17,11 @@ def get_conn_settings_from_json():
 # connection to db
 def db_connect():
     sql_db_conn = get_conn_settings_from_json()
-    cnxn = mysql.connector.connect(user=sql_db_conn["user"],
+    cnxn = mysql.connect(user=sql_db_conn["user"],
                                    password=sql_db_conn["password"],
                                    host=sql_db_conn["host"],
-                                   database=sql_db_conn["database"])
+                                   database=sql_db_conn["database"],
+				                   local_infile=True)
     cursor = cnxn.cursor()
     print("db_connect done")
     return cursor, cnxn
-

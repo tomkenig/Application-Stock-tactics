@@ -114,7 +114,7 @@ def export_snapshot_to_parquet(
     os.makedirs(output_path, exist_ok=True)
 
     # 🔥 NEW: overwrite logic
-    if overwrite:
+    if overwrite and not partition_cols:
         print(f"Overwrite=True → clearing directory: {output_path}")
         clear_output_directory(output_path)
 
@@ -171,11 +171,14 @@ def export_snapshot_to_parquet(
                 for col_name, value in zip(partition_cols, key):
                     part_path = os.path.join(part_path, f"{col_name}={value}")
 
-                os.makedirs(part_path, exist_ok=True)
-
-                # pobierz licznik dla tej partycji
+                # Clear each partition only once per export.
                 if key not in partition_counters:
+                    if overwrite and os.path.isdir(part_path):
+                        shutil.rmtree(part_path)
+
                     partition_counters[key] = 0
+
+                os.makedirs(part_path, exist_ok=True)
 
                 part_number = partition_counters[key]
                 partition_counters[key] += 1
@@ -243,8 +246,8 @@ if __name__ == "__main__":
                                output_path=app_conf["results_parquet_dir_path"] + "tactics_workers",
                                overwrite=True
                                 )
-
-    export_snapshot_to_parquet(table_name="stock_dwh.tactics_tests",
+    # Przy overwrite=True usuwane są tylko partycje obecne w eksportowanych danych, każda raz na eksport. Pozostałe zostają.
+    export_snapshot_to_parquet(table_name="stock_dwh.tactics_tests", # 
                                chunk_size=500_000,
                                output_path=app_conf["results_parquet_dir_path"] + "tactics_tests",
                                partition_cols=["download_settings_id", "tactic_group_id"],

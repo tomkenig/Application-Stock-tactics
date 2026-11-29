@@ -1,6 +1,6 @@
 # Application Stock Tactics
 
-ver. 0.03.20261119.2141
+ver. 0.03.20261129.1944
 
 This program tests trading strategies
 
